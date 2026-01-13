@@ -1,6 +1,8 @@
 { lib, config, pkgs, inputs, ... }: {
 
-  imports = [];
+  imports = [
+    ./hyprland/main.nix
+  ];
 
   home.username = "alyta";
   home.homeDirectory = "/home/alyta";
@@ -10,15 +12,19 @@
     neofetch
     cowsay
 
+    # terminal
+    kitty
+
     # command-line utils
     which
     tree
+    fzf
   ];
 
   programs.git = {
     enable = true;
-    userName = "Alyssa";
-    userEmail = "alyssa.renata0@gmail.com";
+    settings.user.name = "Alyssa";
+    settings.user.email = "alyssa.renata0@gmail.com";
   };
 
 
