@@ -18,15 +18,17 @@
     # command-line utils
     which
     tree
-    fzf
   ];
 
+  # Setup Git
   programs.git = {
     enable = true;
-    settings.user.name = "Alyssa";
-    settings.user.email = "alyssa.renata0@gmail.com";
+    settings = {
+      user.name = "alyta";
+      user.email = "lkpz1605@gmail.com";
+      init.defaultBranch = "main";
+    };
   };
-
 
   # you will need to `nix run home-manager/$branch switch --flake $dotfile_dir` 
   # to access home-manager on fresh-install. Afterwards this gives you 
