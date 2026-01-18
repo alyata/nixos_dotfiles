@@ -1,5 +1,5 @@
 {lib, config, pkgs, inputs, ... }: let
-colours = (import ../colours/catppuccin.nix).macchiato;
+colours = (import ../colours/catppuccin.nix lib).macchiato.hyprland;
 in {
   imports = [
     ./waybar.nix
@@ -7,6 +7,7 @@ in {
   ];
   home.packages = with pkgs; [
     hyprlauncher
+    # hyprshutdown - this is not yet in current release =(
   ];
 
   services.hyprpaper.enable = true;
@@ -18,16 +19,27 @@ in {
   wayland.windowManager.hyprland = {
     enable = true;
     package = pkgs.hyprland;
-    xwayland.enable = true;
+    xwayland.enable = false;
 
     settings = {
-      misc = {
-        force_default_wallpaper = -1; # Set to 0 or 1 to disable the anime mascot wallpapers
-        disable_hyprland_logo = false; # If true disables the random hyprland logo / anime girl background. :(
-      };
       exec-once = [
         "hyprpaper"
         "waybar"
+      ];
+
+      monitorv2 = [
+        { 
+          output   = "eDP-1"; # built-in monitor
+          mode     = "1920x1080@60";
+          position = "0x0";
+          scale    = "1.5";
+        }
+        { 
+          output   = ""; # external monitor
+          mode     = "preferred";
+          position = "auto-center-up"; # place above built-in monitor
+          scale    = "auto";
+        }
       ];
 
       input = {
@@ -52,7 +64,7 @@ in {
       "$mainMod" = "SUPER";
       
       bind = let # keybinds
-        # ...for aps
+        # ...for apps
         apps = [
           "$mainMod, Q,     exec, $terminal"
           "$mainMod, space, exec, $menu"
@@ -62,6 +74,7 @@ in {
           "$mainMod, V, togglefloating,"
           "$mainMod, P, pseudo,"
           "$mainMod, J, togglesplit,"
+          "$mainMod SHIFT, backspace, exec, command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch exit"
         ];
         # ...for navigating between windows 
         navigation = [
@@ -74,6 +87,17 @@ in {
           "$mainMod, K,     movefocus, u"
           "$mainMod, J,     movefocus, d"
         ];
+        # ...for moving active window in a direction
+        move_window = [
+          "$mainMod SHIFT, left,  movewindow, l"
+          "$mainMod SHIFT, right, movewindow, r"
+          "$mainMod SHIFT, up,    movewindow, u"
+          "$mainMod SHIFT, down,  movewindow, d"
+          "$mainMod SHIFT, H,     movewindow, l"
+          "$mainMod SHIFT, L,     movewindow, r"
+          "$mainMod SHIFT, K,     movewindow, u"
+          "$mainMod SHIFT, J,     movewindow, d"
+        ];
         # ...for switching between workspaces
         switch = [
           "$mainMod, 1, workspace, 1"
@@ -81,12 +105,12 @@ in {
           "$mainMod, 3, workspace, 3"
         ];
         # ...for moving active window to a workspace
-        move = [
+        move_workspace = [
           "$mainMod SHIFT, 1, movetoworkspace, 1"
           "$mainMod SHIFT, 2, movetoworkspace, 2"
           "$mainMod SHIFT, 3, movetoworkspace, 3"
         ];
-      in apps ++ commands ++ navigation ++ switch ++ move;
+      in apps ++ commands ++ navigation ++ move_window ++ switch ++ move_workspace;
 
       # keybind for moving windows with mainMod + LMB 
       # and dragging
